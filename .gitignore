@@ -1,0 +1,39 @@
+# Dataset: unduh sendiri ke backend/data/raw/ (lihat README). Hanya daftar split malam yang dicommit.
+backend/data/raw/
+backend/data/processed/
+backend/data/interim/*
+!backend/data/interim/night/
+backend/data/interim/night/*
+!backend/data/interim/night/splits.json
+
+# Hasil eksperimen: metrik dan laporan dicommit, bobot dan artefak sementara tidak
+backend/results/smoke/
+backend/results/**/weights/
+backend/results/**/eval/
+backend/models/yolo11n.pt
+outputs.zip
+
+# Catatan kerja asisten AI
+CLAUDE.md
+PROMPTS.md
+.claude/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Rahasia dan lokal
+.env
+.env.*
+kaggle.json
+.vscode/
+.idea/
+.DS_Store
