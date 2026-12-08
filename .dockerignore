@@ -1,0 +1,15 @@
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+frontend/dist
+backend/data
+backend/results/smoke
+backend/results/**/weights
+backend/results/**/eval
+backend/results/**/predictions_test.json
+backend/models/yolo11n.pt
+backend/notebooks
+backend/tests
+.claude
