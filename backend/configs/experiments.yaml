@@ -1,0 +1,115 @@
+datasets:
+  night: configs/night.yaml
+  day: configs/day.yaml
+
+night_preparation:
+  source: data/raw/npd
+  origin: pothole-at-night
+  max_mean_luminance: 90
+  phash_max_distance: 8
+  split_ratios: {train: 0.70, val: 0.15, test: 0.15}
+  seed: 0
+  web_examples: 6
+
+preprocess:
+  clahe:
+    clip_limit: 2.0
+    tile: 8
+    status: default
+  gamma:
+    min: 0.3
+    max: 1.0
+  jpeg_quality: 95
+
+clahe_tuning:
+  dataset: night
+  epochs: 30
+  seed: 0
+  metric: map50_95
+  candidates:
+    - [1.0, 8]
+    - [2.0, 8]
+    - [3.0, 8]
+    - [4.0, 8]
+    - [2.0, 4]
+    - [2.0, 16]
+
+synthetic:
+  source_split: test
+  seed: 0
+  reference_level: L0
+  levels:
+    L1: {gamma: 1.5, beta: 0.60, sigma: 2}
+    L2: {gamma: 2.0, beta: 0.45, sigma: 4}
+    L3: {gamma: 2.5, beta: 0.30, sigma: 6}
+    L4: {gamma: 3.0, beta: 0.20, sigma: 8}
+
+train:
+  model: models/yolo11n.pt
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 16
+  workers: 4
+  seeds: [0, 1, 2]
+  deterministic: true
+  augment:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    mosaic: 1.0
+    mixup: 0.0
+    copy_paste: 0.0
+    close_mosaic: 10
+
+smoke:
+  epochs: 1
+  fraction: 0.05
+  imgsz: 320
+  batch: 4
+  workers: 0
+
+evaluation:
+  conf: 0.001
+  iou: 0.6
+  batch: 16
+  bootstrap:
+    pair: [E1, E3]
+    seed_run: 0
+    resamples: 1000
+    random_state: 0
+    iou_threshold: 0.5
+
+timing:
+  warmup: 10
+  images: 60
+  pair: [E1, E3]
+
+experiments:
+  E1: {dataset: night, train: raw, test: raw}
+  E2: {dataset: night, weights_from: E1, test: clahe}
+  E3: {dataset: night, train: clahe, test: clahe}
+  E4: {dataset: night, train: he, test: he}
+  E5: {dataset: night, train: gamma, test: gamma}
+  S1: {dataset: day, train: raw, test: raw, levels: [L0, L1, L2, L3, L4]}
+  S2: {dataset: day, weights_from: S1, test: clahe, levels: [L0, L1, L2, L3, L4]}
+  S3: {dataset: day, train: clahe, test: clahe, levels: [L0, L1, L2, L3, L4]}
+
+web:
+  max_side: 1280
+  max_upload_mb: 10
+  default_conf: 0.25
+  conf_range: [0.10, 0.90]
+  clip_limit_range: [1.0, 5.0]
+  tiles: [4, 8, 16]
+  histogram_bins: 64
+  models:
+    e1: {path: models/e1_raw.pt, label: Model baseline, experiment: E1}
+    e3: {path: models/e3_clahe.pt, label: Model CLAHE, experiment: E3}
